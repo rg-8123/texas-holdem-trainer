@@ -1,0 +1,336 @@
+/*
+ * Texas Hold'em Odds Trainer - Poker Table Styles
+ * Based on poker-table-design-reference.html
+ */
+
+:root {
+  --felt-1: #0e6146;
+  --felt-2: #06331f;
+  --rail-1: #4a2c19;
+  --rail-2: #1e120a;
+  --gold: #c9a227;
+  --gold-soft: #e4c869;
+  --card-bg: #fbf8f0;
+  --ink: #1c1c1c;
+  --red: #a12638;
+  --back-1: #b5182f;
+  --cream: #f2e9d6;
+  --muted: #b9ad94;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #090909;
+  background-image: radial-gradient(circle at 50% 0%, #161616, #090909 60%);
+  color: var(--cream);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 36px 16px 48px;
+}
+
+h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  font-size: 1.05rem;
+  color: var(--gold-soft);
+  margin: 0;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.subtitle {
+  margin: -8px 0 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+  max-width: 480px;
+  line-height: 1.5;
+}
+
+/* ---------- TABLE ---------- */
+.table-wrap {
+  position: relative;
+  width: min(980px, 97vw);
+  aspect-ratio: 16 / 10;
+  border-radius: 46% / 60%;
+  background: linear-gradient(160deg, var(--rail-1), var(--rail-2));
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 4px rgba(201, 162, 39, 0.28);
+  padding: 1.7%;
+}
+
+.felt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 46% / 60%;
+  background: radial-gradient(ellipse at 50% 42%, var(--felt-1) 0%, var(--felt-2) 82%);
+  box-shadow: inset 0 0 6vw rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.felt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* Seat positions */
+.seat {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 10;
+}
+
+.seat.player { left: 50%; bottom: 5%; transform: translateX(-50%); }
+.seat.opp-top { left: 50%; top: 4%; transform: translateX(-50%); }
+.seat.opp-left { left: 8%; top: 14%; }
+.seat.opp-right { right: 8%; top: 14%; }
+.seat.opp-bottom { left: 50%; bottom: 5%; transform: translateX(-50%); }
+
+.seat-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hand {
+  display: flex;
+  gap: 10px;
+  min-height: 112px;
+}
+
+.community {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -46%);
+  display: flex;
+  gap: 12px;
+  min-height: 112px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 90%;
+  z-index: 5;
+}
+
+.street-label {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: Georgia, serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(242, 233, 214, 0.55);
+  pointer-events: none;
+}
+
+/* ---------- DECK MARKER (always top-center) ---------- */
+.deck-marker {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 62px;
+  height: 87px;
+  z-index: 30;
+}
+
+.deck-card-visual {
+  position: absolute;
+  inset: 0;
+  border-radius: 8%;
+  border: 2px solid var(--gold);
+  background-color: var(--back-1);
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px),
+    repeating-linear-gradient(-45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35), 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 0 0 5px rgba(242, 233, 214, 0.5);
+  pointer-events: none;
+}
+
+.deck-card-visual:nth-child(1) { transform: translate(3px, -3px) rotate(2deg); }
+.deck-card-visual:nth-child(2) { transform: translate(1.5px, -1.5px) rotate(-1deg); }
+
+/* ---------- CARD ---------- */
+.card {
+  position: relative;
+  width: 80px;
+  height: 112px;
+  perspective: 700px;
+  flex-shrink: 0;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg); /* face-down by default */
+  transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.4, 1);
+}
+
+.card.revealed .card-inner { transform: rotateY(0deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8%;
+  backface-visibility: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 5px 10px rgba(0, 0, 0, 0.35);
+}
+
+.face.front {
+  background: var(--card-bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 8px;
+  font-family: Georgia, serif;
+}
+
+.face.front.red { color: var(--red); }
+
+/* Ornate card back with center medallion */
+.face.back {
+  transform: rotateY(180deg);
+  background-color: var(--back-1);
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px),
+    repeating-linear-gradient(-45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px);
+  border: 2px solid var(--gold);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 5px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 5px rgba(242, 233, 214, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.medallion { width: 54%; height: 54%; opacity: 0.92; }
+.medallion .petal { fill: var(--cream); }
+.medallion .ring { fill: none; stroke: var(--cream); stroke-width: 2.5; }
+.medallion .dot { fill: var(--cream); }
+
+.rank { font-size: 1.05rem; font-weight: 700; line-height: 1; align-self: flex-start; }
+.rank.bottom { align-self: flex-end; transform: rotate(180deg); }
+.pip { font-size: 1.9rem; text-align: center; margin: auto; }
+
+/* ---------- CONTROLS ---------- */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+button {
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  background: linear-gradient(180deg, #2a2a2a, #171717);
+  color: var(--cream);
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+button:hover { border-color: var(--gold); transform: translateY(-1px); }
+button:active { transform: translateY(0); }
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  border-color: rgba(201, 162, 39, 0.3);
+}
+
+.bot-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+
+.bot-count select {
+  background: #0c0c0c;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  color: var(--cream);
+  border-radius: 5px;
+  padding: 6px 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.odds-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #141414;
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.8rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.odds-bar input {
+  width: 56px;
+  background: #0c0c0c;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  color: var(--cream);
+  border-radius: 5px;
+  padding: 5px 6px;
+  font: inherit;
+}
+
+.odds-bar button {
+  padding: 8px 14px;
+}
+
+.odds-result {
+  font-variant-numeric: tabular-nums;
+  min-width: 140px;
+}
+
+.delta.over { color: #e4a35c; }
+.delta.under { color: #6fb98f; }
+
+.note {
+  font-size: 0.7rem;
+  color: var(--muted);
+  max-width: 480px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner, button { transition: none !important; }
+}
+
+@media (max-width: 480px) {
+  .card { width: 56px; height: 78px; }
+  .rank { font-size: 0.74rem; }
+  .pip { font-size: 1.3rem; }
+  .hand, .community { min-height: 78px; gap: 6px; }
+  .deck-marker { width: 44px; height: 62px; top: 3%; }
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Texas Hold'em Odds Trainer</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>Texas Hold'em Odds Trainer</h1>
+  <p class="subtitle">Estimate your equity at each street. No chips, no betting — just pure odds training.</p>
+
+  <div class="table-wrap">
+    <div class="felt">
+      <!-- Deck marker (dealer position, top-center) -->
+      <div class="deck-marker" id="deckMarker">
+        <div class="deck-card-visual"></div>
+        <div class="deck-card-visual"></div>
+      </div>
+
+      <!-- Street label above community cards -->
+      <div class="street-label" id="streetLabel">PREFLOP</div>
+
+      <!-- Community card slots (persistent white-bordered slots) -->
+      <div class="community" id="communitySlots">
+        <div class="community-slot" data-index="0"><div class="card" id="comm0"><div class="card-inner"><div class="face front"></div><div class="face back"><svg class="medallion" viewBox="0 0 100 100"><path class="petal" d="M50 5 L30 40 L50 95 L70 40 Z"/><circle class="ring" cx="50" cy="50" r="42"/><circle class="dot" cx="50" cy="50" r="6"/></svg></div></div></div></div>
+        <div class="community-slot" data-index="1"><div class="card" id="comm1"><div class="card-inner"><div class="face front"></div><div class="face back"><svg class="medallion" viewBox="0 0 100 100"><path class="petal" d="M50 5 L30 40 L50 95 L70 40 Z"/><circle class="ring" cx="50" cy="50" r="42"/><circle class="dot" cx="50" cy="50" r="6"/></svg></div></div></div></div>
+        <div class="community-slot" data-index="2"><div class="card" id="comm2"><div class="card-inner"><div class="face front"></div><div class="face back"><svg class="medallion" viewBox="0 0 100 100"><path class="petal" d="M50 5 L30 40 L50 95 L70 40 Z"/><circle class="ring" cx="50" cy="50" r="42"/><circle class="dot" cx="50" cy="50" r="6"/></svg></div></div></div></div>
+        <div class="community-slot" data-index="3"><div class="card" id="comm3"><div class="card-inner"><div class="face front"></div><div class="face back"><svg class="medallion" viewBox="0 0 100 100"><path class="petal" d="M50 5 L30 40 L50 95 L70 40 Z"/><circle class="ring" cx="50" cy="50" r="42"/><circle class="dot" cx="50" cy="50" r="6"/></svg></div></div></div></div>
+        <div class="community-slot" data-index="4"><div class="card" id="comm4"><div class="card-inner"><div class="face front"></div><div class="face back"><svg class="medallion" viewBox="0 0 100 100"><path class="petal" d="M50 5 L30 40 L50 95 L70 40 Z"/><circle class="ring" cx="50" cy="50" r="42"/><circle class="dot" cx="50" cy="50" r="6"/></svg></div></div></div></div>
+      </div>
+
+      <!-- Opponent seats (up to 5) -->
+      <div class="seat opp-left" id="opp0" style="display:none;"><div class="seat-label">OPPONENT 1</div><div class="hand" id="hand0"></div></div>
+      <div class="seat opp-right" id="opp1" style="display:none;"><div class="seat-label">OPPONENT 2</div><div class="hand" id="hand1"></div></div>
+      <div class="seat opp-left" id="opp2" style="left:8%; top:55%; display:none;"><div class="seat-label">OPPONENT 3</div><div class="hand" id="hand2"></div></div>
+      <div class="seat opp-right" id="opp3" style="right:8%; top:55%; display:none;"><div class="seat-label">OPPONENT 4</div><div class="hand" id="hand3"></div></div>
+      <div class="seat opp-left" id="opp4" style="left:50%; top:14%; transform:translateX(-50%); display:none;"><div class="seat-label">OPPONENT 5</div><div class="hand" id="hand4"></div></div>
+
+      <!-- Player seat (bottom center) -->
+      <div class="seat player">
+        <div class="seat-label">YOU</div>
+        <div class="hand" id="playerHand"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="odds-bar" id="oddsBar" style="display:none;">
+      <label>Opponents: <input type="number" id="numOpponents" min="1" max="5" value="2" style="width:48px;"></label>
+      <button id="newHandBtn">New Hand</button>
+      <span class="street-display" id="streetDisplay">PREFLOP</span>
+    </div>
+
+    <div class="odds-bar" id="estimateBar" style="display:none;">
+      <label>Your equity estimate: <input type="number" id="equityEstimate" min="0" max="100" step="0.1" placeholder="%"></label>
+      <button id="revealEquityBtn" disabled>Reveal Equity</button>
+      <span class="odds-result" id="equityResult"></span>
+    </div>
+
+    <div class="odds-bar" id="nextStreetBar" style="display:none;">
+      <button id="nextStreetBtn">Next Street</button>
+    </div>
+
+    <div class="odds-bar" id="showdownBar" style="display:none;">
+      <button id="showdownBtn">Showdown</button>
+    </div>
+
+    <div class="odds-bar" id="resultBar" style="display:none;">
+      <span class="odds-result" id="finalResult"></span>
+    </div>
+  </div>
+
+  <p class="note" id="note">Set opponents (1–5), then click New Hand. Enter your equity estimate at each street, then Reveal Equity.</p>
+
+  <script type="module" src="deck.js"></script>
+  <script type="module" src="evaluator.js"></script>
+  <script type="module" src="equity.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

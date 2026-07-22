@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Poker Table — Design Reference</title>
+<style>
+  :root {
+    --felt-1: #0e6146;
+    --felt-2: #06331f;
+    --rail-1: #4a2c19;
+    --rail-2: #1e120a;
+    --gold: #c9a227;
+    --gold-soft: #e4c869;
+    --card-bg: #fbf8f0;
+    --ink: #1c1c1c;
+    --red: #a12638;
+    --back-1: #b5182f;
+    --back-2: #7a0f20;
+    --cream: #f2e9d6;
+    --muted: #b9ad94;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #090909;
+    background-image: radial-gradient(circle at 50% 0%, #161616, #090909 60%);
+    color: var(--cream);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 36px 16px 48px;
+  }
+
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    font-size: 1.05rem;
+    color: var(--gold-soft);
+    margin: 0;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .subtitle {
+    margin: -8px 0 4px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: center;
+    max-width: 480px;
+    line-height: 1.5;
+  }
+
+  /* ---------- TABLE ---------- */
+  .table-wrap {
+    position: relative;
+    width: min(980px, 97vw);
+    aspect-ratio: 16 / 10;
+    border-radius: 46% / 60%;
+    background: linear-gradient(160deg, var(--rail-1), var(--rail-2));
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 2px rgba(0, 0, 0, 0.4),
+      inset 0 0 0 4px rgba(201, 162, 39, 0.28);
+    padding: 1.7%;
+  }
+
+  .felt {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 46% / 60%;
+    background: radial-gradient(ellipse at 50% 42%, var(--felt-1) 0%, var(--felt-2) 82%);
+    box-shadow: inset 0 0 6vw rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+
+  .felt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .seat {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .seat.player { left: 50%; bottom: 5%; transform: translateX(-50%); }
+  .seat.opp-left { left: 8%; top: 14%; }
+  .seat.opp-right { right: 8%; top: 14%; }
+
+  .seat-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hand {
+    display: flex;
+    gap: 10px;
+    min-height: 112px;
+  }
+
+  .community {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -46%);
+    display: flex;
+    gap: 12px;
+    min-height: 112px;
+  }
+
+  .street-label {
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: Georgia, serif;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(242, 233, 214, 0.55);
+  }
+
+  /* ---------- DECK — sits on the table, top-center (dealer position) ---------- */
+  .deck-marker {
+    position: absolute;
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 62px;
+    height: 87px;
+  }
+  .deck-card-visual {
+    position: absolute;
+    inset: 0;
+    border-radius: 8%;
+    border: 2px solid var(--gold);
+    background-color: var(--back-1);
+    background-image:
+      repeating-linear-gradient(45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px),
+      repeating-linear-gradient(-45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35), 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 0 0 5px rgba(242, 233, 214, 0.5);
+  }
+  .deck-card-visual:nth-child(1) { transform: translate(3px, -3px) rotate(2deg); }
+  .deck-card-visual:nth-child(2) { transform: translate(1.5px, -1.5px) rotate(-1deg); }
+
+  /* ---------- CARD ---------- */
+  .card {
+    position: relative;
+    width: 80px;
+    height: 112px;
+    perspective: 700px;
+    flex-shrink: 0;
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: rotateY(180deg); /* face-down by default */
+    transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.4, 1);
+  }
+  .card.revealed .card-inner { transform: rotateY(0deg); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 8%;
+    backface-visibility: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 5px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  .face.front {
+    background: var(--card-bg);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 7px 8px;
+    font-family: Georgia, serif;
+  }
+  .face.front.red { color: var(--red); }
+
+  /* Original ornate back — diamond lattice + double border + center medallion.
+     Inspired by the classic red filigree card-back genre; not a reproduction of any specific deck. */
+  .face.back {
+    transform: rotateY(180deg);
+    background-color: var(--back-1);
+    background-image:
+      repeating-linear-gradient(45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px),
+      repeating-linear-gradient(-45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px);
+    border: 2px solid var(--gold);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 5px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 5px rgba(242, 233, 214, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .medallion { width: 54%; height: 54%; opacity: 0.92; }
+  .medallion .petal { fill: var(--cream); }
+  .medallion .ring { fill: none; stroke: var(--cream); stroke-width: 2.5; }
+  .medallion .dot { fill: var(--cream); }
+
+  .rank { font-size: 1.05rem; font-weight: 700; line-height: 1; align-self: flex-start; }
+  .rank.bottom { align-self: flex-end; transform: rotate(180deg); }
+  .pip { font-size: 1.9rem; text-align: center; margin: auto; }
+
+  /* ---------- CONTROLS ---------- */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  button {
+    font: inherit;
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+    background: linear-gradient(180deg, #2a2a2a, #171717);
+    color: var(--cream);
+    border: 1px solid rgba(201, 162, 39, 0.5);
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  button:hover { border-color: var(--gold); transform: translateY(-1px); }
+  button:active { transform: translateY(0); }
+
+  .odds-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #141414;
+    border: 1px solid rgba(201, 162, 39, 0.25);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.8rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .odds-bar input {
+    width: 56px;
+    background: #0c0c0c;
+    border: 1px solid rgba(201, 162, 39, 0.4);
+    color: var(--cream);
+    border-radius: 5px;
+    padding: 5px 6px;
+    font: inherit;
+  }
+  .odds-result {
+    font-variant-numeric: tabular-nums;
+    min-width: 140px;
+  }
+  .delta.over { color: #e4a35c; }
+  .delta.under { color: #6fb98f; }
+
+  .note {
+    font-size: 0.7rem;
+    color: var(--muted);
+    max-width: 480px;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-inner, button { transition: none !important; }
+  }
+
+  @media (max-width: 480px) {
+    .card { width: 56px; height: 78px; }
+    .rank { font-size: 0.74rem; }
+    .pip { font-size: 1.3rem; }
+    .hand, .community { min-height: 78px; gap: 6px; }
+    .deck-marker { width: 44px; height: 62px; top: 4%; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Poker Table — Design Reference</h1>
+<p class="subtitle">Not the game logic — a style &amp; animation template. Realistic felt, card rendering, and fluid dealing/flip motion, all in plain HTML/CSS/JS with no dependencies.</p>
+
+<div class="table-wrap">
+  <div class="felt">
+    <div class="street-label" id="streetLabel">Ready</div>
+
+    <div class="deck-marker" id="deckMarker">
+      <div class="deck-card-visual"></div>
+      <div class="deck-card-visual"></div>
+      <div class="deck-card-visual"></div>
+    </div>
+
+    <div class="seat opp-left">
+      <div class="hand" id="opp1Hand"></div>
+      <div class="seat-label">Opponent 1</div>
+    </div>
+    <div class="seat opp-right">
+      <div class="hand" id="opp2Hand"></div>
+      <div class="seat-label">Opponent 2</div>
+    </div>
+
+    <div class="community" id="community"></div>
+
+    <div class="seat player">
+      <div class="hand" id="playerHand"></div>
+      <div class="seat-label">You</div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="nextBtn">Deal Hand</button>
+  <button id="resetBtn">Reset</button>
+</div>
+
+<div class="odds-bar">
+  <label>Your estimate: <input id="oddsInput" type="number" min="0" max="100" placeholder="%"></label>
+  <button id="revealOddsBtn">Reveal</button>
+  <span class="odds-result" id="oddsResult"></span>
+</div>
+<p class="note">The odds numbers above are randomized for this demo — your real equity.js calculation replaces that logic. This file is about the presentation layer, not the math.</p>
+
+<script>
+(function () {
+  const SUITS = [
+    { sym: "\u2660", red: false }, { sym: "\u2663", red: false },
+    { sym: "\u2665", red: true },  { sym: "\u2666", red: true }
+  ];
+  const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+
+  const MEDALLION_SVG = (function () {
+    var petals = "";
+    for (var i = 0; i < 8; i++) {
+      petals += '<ellipse class="petal" cx="50" cy="27" rx="7" ry="17" transform="rotate(' + (i * 45) + ' 50 50)"/>';
+    }
+    return '<svg class="medallion" viewBox="0 0 100 100">' +
+      '<g opacity="0.95">' + petals + '</g>' +
+      '<circle class="ring" cx="50" cy="50" r="10"/>' +
+      '<circle class="dot" cx="50" cy="50" r="4"/>' +
+      '</svg>';
+  })();
+
+  function randCard() {
+    const suit = SUITS[Math.floor(Math.random() * SUITS.length)];
+    const rank = RANKS[Math.floor(Math.random() * RANKS.length)];
+    return { rank: rank, suit: suit };
+  }
+
+  function buildCard(cardData) {
+    const el = document.createElement("div");
+    el.className = "card";
+    const redClass = cardData.suit.red ? " red" : "";
+    el.innerHTML =
+      '<div class="card-inner">' +
+        '<div class="face front' + redClass + '">' +
+          '<span class="rank">' + cardData.rank + cardData.suit.sym + '</span>' +
+          '<span class="pip">' + cardData.suit.sym + '</span>' +
+          '<span class="rank bottom">' + cardData.rank + cardData.suit.sym + '</span>' +
+        '</div>' +
+        '<div class="face back">' + MEDALLION_SVG + '</div>' +
+      '</div>';
+    return el;
+  }
+
+  function dealFromDeck(cardEl, delayMs) {
+    const deck = document.getElementById("deckMarker");
+    const cardRect = cardEl.getBoundingClientRect();
+    const deckRect = deck.getBoundingClientRect();
+    const dx = (deckRect.left + deckRect.width / 2) - (cardRect.left + cardRect.width / 2);
+    const dy = (deckRect.top + deckRect.height / 2) - (cardRect.top + cardRect.height / 2);
+
+    cardEl.style.transition = "none";
+    cardEl.style.opacity = "0";
+    cardEl.style.transform = "translate(" + dx + "px, " + dy + "px) scale(0.7) rotate(-10deg)";
+    void cardEl.offsetHeight; // force reflow so the next transition is picked up
+    cardEl.style.transition = "transform 0.5s cubic-bezier(.2,.8,.3,1.1) " + delayMs + "ms, opacity 0.18s ease " + delayMs + "ms";
+    requestAnimationFrame(function () {
+      cardEl.style.opacity = "1";
+      cardEl.style.transform = "translate(0,0) scale(1) rotate(0deg)";
+    });
+  }
+
+  function revealAfter(cardEl, delayMs) {
+    setTimeout(function () { cardEl.classList.add("revealed"); }, delayMs);
+  }
+
+  let stageIndex = -1;
+
+  const els = {
+    street: document.getElementById("streetLabel"),
+    player: document.getElementById("playerHand"),
+    opp1: document.getElementById("opp1Hand"),
+    opp2: document.getElementById("opp2Hand"),
+    community: document.getElementById("community")
+  };
+
+  function clearTable() {
+    [els.player, els.opp1, els.opp2, els.community].forEach(function (c) { c.innerHTML = ""; });
+    els.street.textContent = "Ready";
+    document.getElementById("oddsResult").textContent = "";
+    stageIndex = -1;
+  }
+
+  function dealHoleCards() {
+    els.street.textContent = "Preflop";
+    const seats = [
+      { container: els.player, faceUp: true },
+      { container: els.opp1, faceUp: false },
+      { container: els.opp2, faceUp: false }
+    ];
+    let i = 0;
+    seats.forEach(function (seat) {
+      for (let c = 0; c < 2; c++) {
+        const card = buildCard(randCard());
+        seat.container.appendChild(card);
+        dealFromDeck(card, i * 90);
+        if (seat.faceUp) revealAfter(card, i * 90 + 420);
+        i++;
+      }
+    });
+  }
+
+  function dealCommunity(count, label) {
+    els.street.textContent = label;
+    for (let i = 0; i < count; i++) {
+      const card = buildCard(randCard());
+      els.community.appendChild(card);
+      dealFromDeck(card, i * 110);
+      revealAfter(card, i * 110 + 430);
+    }
+  }
+
+  function showdown() {
+    els.street.textContent = "Showdown";
+    [els.opp1, els.opp2].forEach(function (hand) {
+      Array.prototype.forEach.call(hand.children, function (c, i) {
+        revealAfter(c, i * 120);
+      });
+    });
+  }
+
+  document.getElementById("nextBtn").addEventListener("click", function () {
+    stageIndex++;
+    if (stageIndex === 0) dealHoleCards();
+    else if (stageIndex === 1) dealCommunity(3, "Flop");
+    else if (stageIndex === 2) dealCommunity(1, "Turn");
+    else if (stageIndex === 3) dealCommunity(1, "River");
+    else if (stageIndex === 4) showdown();
+    else { clearTable(); }
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", clearTable);
+
+  document.getElementById("revealOddsBtn").addEventListener("click", function () {
+    const guess = parseFloat(document.getElementById("oddsInput").value);
+    const resultEl = document.getElementById("oddsResult");
+    if (isNaN(guess)) { resultEl.textContent = "Enter a %"; return; }
+    const actual = Math.round(Math.random() * 100);
+    const delta = Math.round(guess - actual);
+    const cls = delta > 0 ? "over" : (delta < 0 ? "under" : "");
+    resultEl.innerHTML = "Actual: <strong>" + actual + "%</strong> &nbsp; <span class=\"delta " + cls + "\">" + (delta > 0 ? "+" : "") + delta + " pts</span>";
+  });
+})();
+</script>
+</body>
+</html>
