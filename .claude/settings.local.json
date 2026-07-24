@@ -2,7 +2,24 @@
   "permissions": {
     "allow": [
       "Bash(gh auth *)",
-      "Bash(git init *)"
+      "Bash(git init *)",
+      "Bash(python3 -m http.server 8080)",
+      "Bash(curl -s http://localhost:8080/)",
+      "Bash(curl -s http://localhost:8080/style.css)",
+      "Bash(curl -s http://localhost:8080/deck.js)",
+      "Bash(npx playwright *)",
+      "Bash(apt-get update *)",
+      "Bash(apt-get install *)",
+      "Bash(npm install *)",
+      "Bash(git add *)",
+      "Bash(git commit -m 'Texas Hold'\\\\''em Odds Trainer: complete implementation *)",
+      "Bash(curl -s http://localhost:8080)",
+      "Bash(node test-checklist.js)",
+      "Bash(npm init *)",
+      "Read(//usr/local/lib/node_modules/**)",
+      "Read(//home/rajath/**)",
+      "Bash(ls -la ~/.claude/ 2>/dev/null | head -20)",
+      "Read(//home/rajath/.claude/**)"
     ]
   }
 }

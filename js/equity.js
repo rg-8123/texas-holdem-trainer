@@ -2,7 +2,7 @@
  * Equity Calculator for Texas Hold'em Odds Trainer
  * Computes win/tie/loss percentages for player vs fixed opponent hole cards.
  *
- * Rules (per CLAUDE.md):
+ * Rules:
  * - Equity = simulate ONLY unknown remaining board cards
  * - Bots' hole cards are FIXED (their actual dealt cards), not random ranges
  * - River (0 unknowns): direct comparison

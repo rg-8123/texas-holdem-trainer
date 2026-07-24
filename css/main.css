@@ -1,6 +1,6 @@
 /*
- * Texas Hold'em Odds Trainer - Poker Table Styles
- * Based on poker-table-design-reference.html
+ * Texas Hold'em Odds Trainer - Main Styles
+ * Global styles, :root vars, body, table layout
  */
 
 :root {
@@ -18,7 +18,9 @@
   --muted: #b9ad94;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -87,7 +89,6 @@ h1 {
   pointer-events: none;
 }
 
-/* Seat positions */
 .seat {
   position: absolute;
   display: flex;
@@ -97,11 +98,43 @@ h1 {
   z-index: 10;
 }
 
-.seat.player { left: 50%; bottom: 5%; transform: translateX(-50%); }
-.seat.opp-top { left: 50%; top: 4%; transform: translateX(-50%); }
-.seat.opp-left { left: 8%; top: 14%; }
-.seat.opp-right { right: 8%; top: 14%; }
-.seat.opp-bottom { left: 50%; bottom: 5%; transform: translateX(-50%); }
+.seat.player {
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+}
+
+.seat.opp-top {
+  left: 50%;
+  top: 4%;
+  transform: translateX(-50%);
+}
+
+.seat.opp-left {
+  left: 8%;
+  top: 14%;
+}
+
+.seat.opp-right {
+  right: 8%;
+  top: 14%;
+}
+
+.seat.opp-left-bottom {
+  left: 8%;
+  top: 55%;
+}
+
+.seat.opp-right-bottom {
+  right: 8%;
+  top: 55%;
+}
+
+.seat.opp-top-center {
+  left: 50%;
+  top: 14%;
+  transform: translateX(-50%);
+}
 
 .seat-label {
   font-size: 0.6rem;
@@ -169,69 +202,7 @@ h1 {
 
 .deck-card-visual:nth-child(1) { transform: translate(3px, -3px) rotate(2deg); }
 .deck-card-visual:nth-child(2) { transform: translate(1.5px, -1.5px) rotate(-1deg); }
-
-/* ---------- CARD ---------- */
-.card {
-  position: relative;
-  width: 80px;
-  height: 112px;
-  perspective: 700px;
-  flex-shrink: 0;
-}
-
-.card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transform: rotateY(180deg); /* face-down by default */
-  transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.4, 1);
-}
-
-.card.revealed .card-inner { transform: rotateY(0deg); }
-
-.face {
-  position: absolute;
-  inset: 0;
-  border-radius: 8%;
-  backface-visibility: hidden;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 5px 10px rgba(0, 0, 0, 0.35);
-}
-
-.face.front {
-  background: var(--card-bg);
-  color: var(--ink);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 7px 8px;
-  font-family: Georgia, serif;
-}
-
-.face.front.red { color: var(--red); }
-
-/* Ornate card back with center medallion */
-.face.back {
-  transform: rotateY(180deg);
-  background-color: var(--back-1);
-  background-image:
-    repeating-linear-gradient(45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px),
-    repeating-linear-gradient(-45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px);
-  border: 2px solid var(--gold);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 5px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 5px rgba(242, 233, 214, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.medallion { width: 54%; height: 54%; opacity: 0.92; }
-.medallion .petal { fill: var(--cream); }
-.medallion .ring { fill: none; stroke: var(--cream); stroke-width: 2.5; }
-.medallion .dot { fill: var(--cream); }
-
-.rank { font-size: 1.05rem; font-weight: 700; line-height: 1; align-self: flex-start; }
-.rank.bottom { align-self: flex-end; transform: rotate(180deg); }
-.pip { font-size: 1.9rem; text-align: center; margin: auto; }
+.deck-card-visual:nth-child(3) { transform: translate(0, 0) rotate(0deg); }
 
 /* ---------- CONTROLS ---------- */
 .controls {
@@ -255,30 +226,20 @@ button {
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
 
-button:hover { border-color: var(--gold); transform: translateY(-1px); }
-button:active { transform: translateY(0); }
+button:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
 button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
   transform: none;
   border-color: rgba(201, 162, 39, 0.3);
-}
-
-.bot-count {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-}
-
-.bot-count select {
-  background: #0c0c0c;
-  border: 1px solid rgba(201, 162, 39, 0.4);
-  color: var(--cream);
-  border-radius: 5px;
-  padding: 6px 8px;
-  font: inherit;
-  cursor: pointer;
 }
 
 .odds-bar {
@@ -323,8 +284,80 @@ button:disabled {
   text-align: center;
 }
 
+/* Winner overlay */
+.winner-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.winner-overlay.hidden {
+  display: none;
+}
+
+.winner-overlay:not(.hidden) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.winner-card {
+  background: linear-gradient(145deg, #1e1e1e, #141414);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 32px 48px;
+  text-align: center;
+  box-shadow:
+    0 0 0 1px rgba(201, 162, 39, 0.3),
+    0 20px 50px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transform: scale(0.92) translateY(20px);
+  transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.4, 1);
+}
+
+.winner-overlay:not(.hidden) .winner-card {
+  transform: scale(1) translateY(0);
+}
+
+#winnerText {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--gold-soft);
+  margin: 0 0 12px;
+  text-transform: uppercase;
+}
+
+#winnerDetail {
+  font-size: 1rem;
+  color: var(--cream);
+  margin: 0 0 24px;
+  line-height: 1.5;
+}
+
+#nextHandBtn {
+  font-size: 0.85rem;
+  padding: 12px 28px;
+  background: linear-gradient(180deg, var(--gold), #a8841a);
+  border: none;
+  color: #0d0d0d;
+  font-weight: 600;
+}
+
+#nextHandBtn:hover {
+  background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+  transform: translateY(-1px);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .card-inner, button { transition: none !important; }
+  .card-inner, button, .winner-overlay, .winner-card { transition: none !important; }
 }
 
 @media (max-width: 480px) {
@@ -333,4 +366,6 @@ button:disabled {
   .pip { font-size: 1.3rem; }
   .hand, .community { min-height: 78px; gap: 6px; }
   .deck-marker { width: 44px; height: 62px; top: 3%; }
+  .winner-card { padding: 24px 32px; }
+  #winnerText { font-size: 1.2rem; }
 }

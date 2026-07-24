@@ -1,0 +1,185 @@
+/*
+ * Texas Hold'em Odds Trainer - Component Styles
+ * Cards, animations, community slots, UI elements
+ * Animation speeds increased: deal 0.22s, flip 0.32s, stagger 60-80ms
+ */
+
+.card {
+  position: relative;
+  width: 80px;
+  height: 112px;
+  perspective: 700px;
+  flex-shrink: 0;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg); /* face-down by default */
+  transition: transform 0.32s cubic-bezier(0.34, 1.4, 0.4, 1);
+}
+
+.card.revealed .card-inner {
+  transform: rotateY(0deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8%;
+  backface-visibility: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 5px 10px rgba(0, 0, 0, 0.35);
+}
+
+.face.front {
+  background: var(--card-bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 8px;
+  font-family: Georgia, serif;
+}
+
+.face.front.red {
+  color: var(--red);
+}
+
+/* Ornate card back with center medallion */
+.face.back {
+  transform: rotateY(180deg);
+  background-color: var(--back-1);
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px),
+    repeating-linear-gradient(-45deg, transparent 0 9px, rgba(242, 233, 214, 0.28) 9px 10px, transparent 10px 19px);
+  border: 2px solid var(--gold);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 5px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 5px rgba(242, 233, 214, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.medallion {
+  width: 54%;
+  height: 54%;
+  opacity: 0.92;
+}
+
+.medallion .petal { fill: var(--cream); }
+.medallion .ring { fill: none; stroke: var(--cream); stroke-width: 2.5; }
+.medallion .dot { fill: var(--cream); }
+
+.rank {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  align-self: flex-start;
+}
+
+.rank.bottom {
+  align-self: flex-end;
+  transform: rotate(180deg);
+}
+
+.pip {
+  font-size: 1.9rem;
+  text-align: center;
+  margin: auto;
+}
+
+/* ---------- DEAL ANIMATION (from deck marker) ---------- */
+.card.dealing {
+  /* dealt from deck marker position */
+}
+
+@keyframes dealIn {
+  from {
+    opacity: 0;
+    transform: translate(var(--deal-dx, 0), var(--deal-dy, 0)) scale(0.7) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+}
+
+/* Deal animation applied via JS - 0.22s transition */
+.card {
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1.1), opacity 0.12s ease;
+}
+
+/* ---------- COMMUNITY SLOTS (always visible placeholders) ---------- */
+.community-slot {
+  width: 80px;
+  height: 112px;
+  border: 2px dashed rgba(201, 162, 39, 0.35);
+  border-radius: 8%;
+  background: rgba(201, 162, 39, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.community-slot.has-card {
+  border-color: var(--gold);
+  background: transparent;
+}
+
+.community-slot .card {
+  /* card inside slot - no extra margin */
+}
+
+/* ---------- OPPONENT CARD BACKS ---------- */
+.card .face.back.opponent-back {
+  opacity: 1;
+}
+
+/* ---------- SHOWDOWN REVEAL ---------- */
+.card.showdown .card-inner {
+  transition: transform 0.32s cubic-bezier(0.34, 1.4, 0.4, 1);
+}
+
+.card.showdown.revealed .card-inner {
+  transform: rotateY(0deg);
+}
+
+/* ---------- EQUITY BAR ANIMATION ---------- */
+.odds-bar {
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.equity-result {
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- STAGGER DELAYS (applied via JS) ---------- */
+/* Deal stagger: 60-80ms between cards */
+/* Flip stagger: 70-90ms between cards */
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 480px) {
+  .card { width: 56px; height: 78px; }
+  .rank { font-size: 0.74rem; }
+  .pip { font-size: 1.3rem; }
+  .hand, .community { min-height: 78px; gap: 6px; }
+  .community-slot { width: 56px; height: 78px; }
+  .deck-marker { width: 44px; height: 62px; top: 3%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .card-inner, .winner-overlay, .winner-card { transition: none !important; }
+}
