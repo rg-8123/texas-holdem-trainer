@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
+      "cwd": "/home/rajath/claude/texas-holdem-trainer"
+    }
+  }
+}

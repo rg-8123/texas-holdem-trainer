@@ -24,30 +24,22 @@ export class Card {
         this.suit = suit;    // { sym: '♠', red: false }
     }
 
-    /**
-     * Get numeric value of rank (2-14)
-     */
+    /** Get numeric value of rank (2-14) */
     get value() {
         return RANK_VALUES[this.rank];
     }
 
-    /**
-     * Check if card is red suit
-     */
+    /** Check if card is red suit */
     get isRed() {
         return this.suit.red;
     }
 
-    /**
-     * String representation like "A♠" or "10♥"
-     */
+    /** String representation like "A♠" or "10♥" */
     toString() {
         return `${this.rank}${this.suit.sym}`;
     }
 
-    /**
-     * Short string for debugging
-     */
+    /** Short string for debugging */
     toShortString() {
         return `${this.rank}${this.suit.sym}`;
     }
@@ -65,9 +57,7 @@ export class Card {
         return new Card(rank, suit);
     }
 
-    /**
-     * Equality check
-     */
+    /** Equality check */
     equals(other) {
         return other instanceof Card && this.rank === other.rank && this.suit === other.suit;
     }
@@ -82,9 +72,7 @@ export class Deck {
         this.reset();
     }
 
-    /**
-     * Reset to full 52-card deck (unshuffled)
-     */
+    /** Reset to full 52-card deck (unshuffled) */
     reset() {
         this.cards = [];
         for (const suit of SUITS) {
@@ -95,9 +83,7 @@ export class Deck {
         return this;
     }
 
-    /**
-     * Fisher-Yates shuffle
-     */
+    /** Fisher-Yates shuffle */
     shuffle() {
         for (let i = this.cards.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -106,16 +92,12 @@ export class Deck {
         return this;
     }
 
-    /**
-     * Deal one card from top of deck
-     */
+    /** Deal one card from top of deck */
     deal() {
         return this.cards.pop();
     }
 
-    /**
-     * Deal multiple cards
-     */
+    /** Deal multiple cards */
     dealCards(n) {
         const dealt = [];
         for (let i = 0; i < n; i++) {
@@ -126,25 +108,19 @@ export class Deck {
         return dealt;
     }
 
-    /**
-     * Remove specific cards from deck (e.g., known hole/community cards)
-     */
+    /** Remove specific cards from deck (e.g., known hole/community cards) */
     removeCards(cards) {
         const toRemove = new Set(cards.map(c => c.toString()));
         this.cards = this.cards.filter(c => !toRemove.has(c.toString()));
         return this;
     }
 
-    /**
-     * Get remaining count
-     */
+    /** Get remaining count */
     get remaining() {
         return this.cards.length;
     }
 
-    /**
-     * Create a fresh shuffled deck
-     */
+    /** Create a fresh shuffled deck */
     static createShuffled() {
         return new Deck().shuffle();
     }
