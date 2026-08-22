@@ -154,12 +154,27 @@ export function formatEquity(equity) {
 
 /**
  * Calculate delta between estimate and actual equity
- * Returns object with delta value and class ('over', 'under', 'exact')
+ * Returns object with delta value, class ('over', 'under', 'exact'), and descriptive feedback
  */
 export function calculateDelta(estimate, actualWinPct) {
     const delta = Math.round((estimate - actualWinPct) * 100) / 100;
+    const absDiff = Math.round(Math.abs(estimate - actualWinPct) * 100) / 100;
     let cls = 'exact';
     if (delta > 0) cls = 'over';
     else if (delta < 0) cls = 'under';
-    return { delta, class: cls };
+
+    let feedback = '';
+    if (absDiff < 1.0) {
+        feedback = 'Spot on! Exceptional estimate.';
+    } else if (absDiff <= 5.0) {
+        feedback = `Great estimate! (Off by ${absDiff}%)`;
+    } else if (absDiff <= 10.0) {
+        feedback = `Fair estimate. (Off by ${absDiff}%)`;
+    } else if (delta > 0) {
+        feedback = `Overestimated by ${absDiff}%`;
+    } else {
+        feedback = `Underestimated by ${absDiff}%`;
+    }
+
+    return { delta, absDiff, class: cls, feedback };
 }
