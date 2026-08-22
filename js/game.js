@@ -67,10 +67,6 @@ export class GameState {
      * Advance to next street
      */
     async nextStreet() {
-        if (this.animating) return false;
-
-        this.animating = true;
-
         if (this.stageIndex === 0) {
             // Preflop -> Flop (3 cards)
             await this.revealCommunityCards(3);
@@ -90,12 +86,10 @@ export class GameState {
         } else if (this.stageIndex === 4) {
             // Showdown -> Reset
             this.reset();
-            this.animating = false;
             return true;
         }
 
         this.stageIndex++;
-        this.animating = false;
         return true;
     }
 
@@ -198,6 +192,7 @@ export class GameState {
             equityResult: this.equityResult,
             delta: deltaInfo.delta,
             deltaClass: deltaInfo.class,
+            feedback: deltaInfo.feedback,
         };
     }
 

@@ -26,65 +26,73 @@ class App {
 
         // Equity estimation
         this.ui.els.equityEstimate.addEventListener('input', () => this.handleEstimateInput());
+        this.ui.els.equityEstimate.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !this.ui.els.revealEquityBtn.disabled) {
+                this.handleRevealEquity();
+            }
+        });
         this.ui.els.revealEquityBtn.addEventListener('click', () => this.handleRevealEquity());
 
         // Next hand button (winner overlay)
         this.ui.els.nextHandBtn.addEventListener('click', () => this.handleNextHand());
 
-        // Opponent count
+        // Opponent count select
         this.ui.els.numOpponents.addEventListener('change', (e) => this.handleOpponentsChange(e));
     }
 
     async handleDeal() {
         if (this.game.isAnimating()) return;
+        this.game.setAnimating(true);
 
-        if (this.game.stageIndex === -1) {
-            // First deal: start new hand
-            this.game.setAnimating(true);
-            await this.game.startNewHand();
-            this.ui.updateStreetLabel(this.game.getStreetLabel());
+        try {
+            if (this.game.stageIndex === -1) {
+                // First deal: start new hand
+                await this.game.startNewHand();
+                this.ui.updateStreetLabel(this.game.getStreetLabel());
 
-            // Animate dealing (animate functions create and append cards)
-            await this.ui.animatePlayerHoleDeal(this.game.playerHole);
-            await this.ui.animateOpponentHoleDeal(this.game.botHoles);
+                // Animate dealing (animate functions create and append cards)
+                await this.ui.animatePlayerHoleDeal(this.game.playerHole);
+                await this.ui.animateOpponentHoleDeal(this.game.botHoles);
 
-            // Show equity estimation UI
-            this.ui.showEstimateBar();
-            this.game.setAnimating(false);
-        } else {
-            // Advance to next street (nextStreet manages its own animating state)
-            await this.game.nextStreet();
-            this.ui.updateStreetLabel(this.game.getStreetLabel());
-
-            // Show equity estimation UI for new street (except showdown)
-            if (this.game.street !== 'showdown') {
+                // Show equity estimation UI
                 this.ui.showEstimateBar();
+            } else {
+                // Advance to next street
+                await this.game.nextStreet();
+                this.ui.updateStreetLabel(this.game.getStreetLabel());
+
+                // Show equity estimation UI for new street (except showdown)
+                if (this.game.street !== 'showdown') {
+                    this.ui.showEstimateBar();
+                }
+
+                if (this.game.street === 'flop') {
+                    // Animate flop (3 cards)
+                    await this.ui.animateCommunityDeal(this.game.community.slice(-3), 0);
+                } else if (this.game.street === 'turn') {
+                    // Animate turn (1 card)
+                    await this.ui.animateCommunityDeal(this.game.community.slice(-1), 3);
+                } else if (this.game.street === 'river') {
+                    // Animate river (1 card)
+                    await this.ui.animateCommunityDeal(this.game.community.slice(-1), 4);
+                } else if (this.game.street === 'showdown') {
+                    // Showdown: reveal opponent cards
+                    await this.ui.animateShowdownReveal(this.game.botHoles);
+
+                    // Show winner overlay
+                    const winner = this.game.winner();
+                    this.ui.showWinner(winner);
+
+                    // Hide equity estimation UI
+                    this.ui.hideEstimateBar();
+                }
             }
 
-            if (this.game.street === 'flop') {
-                // Animate flop (3 cards)
-                await this.ui.animateCommunityDeal(this.game.community.slice(-3), 0);
-            } else if (this.game.street === 'turn') {
-                // Animate turn (1 card)
-                await this.ui.animateCommunityDeal(this.game.community.slice(-1), 3);
-            } else if (this.game.street === 'river') {
-                // Animate river (1 card)
-                await this.ui.animateCommunityDeal(this.game.community.slice(-1), 4);
-            } else if (this.game.street === 'showdown') {
-                // Showdown: reveal opponent cards
-                await this.ui.animateShowdownReveal(this.game.botHoles);
-
-                // Show winner overlay
-                const winner = this.game.winner();
-                this.ui.showWinner(winner);
-
-                // Hide equity estimation UI
-                this.ui.hideEstimateBar();
-            }
+            // Update button label
+            this.ui.updateDealButton(this.game.getDealButtonLabel());
+        } finally {
+            this.game.setAnimating(false);
         }
-
-        // Update button label
-        this.ui.updateDealButton(this.game.getDealButtonLabel());
     }
 
     handleReset() {
@@ -94,9 +102,10 @@ class App {
     }
 
     handleOpponentsChange(e) {
-        this.game.numOpponents = Math.max(1, Math.min(5, parseInt(e.target.value) || 1));
+        const count = parseInt(e.target.value, 10) || 2;
+        this.game.numOpponents = Math.max(1, Math.min(5, count));
         e.target.value = this.game.numOpponents;
-        this.ui.updateOpponentSeats(this.game.numOpponents);
+        this.handleReset();
     }
 
     handleEstimateInput() {
@@ -112,23 +121,22 @@ class App {
         this.ui.disableEstimateInput();
 
         const result = this.game.submitEstimate(estimate);
+        const formattedWinText = `${result.equityResult.win.toFixed(2)}% win / ${result.equityResult.tie.toFixed(2)}% tie / ${result.equityResult.loss.toFixed(2)}% loss`;
 
         if (this.game.street === 'preflop' || this.game.street === 'flop') {
             this.ui.displayMonteCarloResult(
-                result.equityResult.win.toFixed(2) + '% win / ' +
-                result.equityResult.tie.toFixed(2) + '% tie / ' +
-                result.equityResult.loss.toFixed(2) + '% loss',
+                formattedWinText,
                 result.delta,
                 result.deltaClass,
-                result.equityResult.trials
+                result.equityResult.trials,
+                result.feedback
             );
         } else {
             this.ui.displayEquityResult(
-                result.equityResult.win.toFixed(2) + '% win / ' +
-                result.equityResult.tie.toFixed(2) + '% tie / ' +
-                result.equityResult.loss.toFixed(2) + '% loss',
+                formattedWinText,
                 result.delta,
-                result.deltaClass
+                result.deltaClass,
+                result.feedback
             );
         }
     }

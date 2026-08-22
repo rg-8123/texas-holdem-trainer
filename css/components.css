@@ -161,6 +161,33 @@
   animation: fadeIn 0.2s ease;
 }
 
+.feedback-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.feedback-badge.exact {
+  color: #6fb98f;
+  background: rgba(111, 185, 143, 0.15);
+  border: 1px solid rgba(111, 185, 143, 0.4);
+}
+
+.feedback-badge.over {
+  color: #e4a35c;
+  background: rgba(228, 163, 92, 0.15);
+  border: 1px solid rgba(228, 163, 92, 0.4);
+}
+
+.feedback-badge.under {
+  color: #e47d69;
+  background: rgba(228, 125, 105, 0.15);
+  border: 1px solid rgba(228, 125, 105, 0.4);
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }

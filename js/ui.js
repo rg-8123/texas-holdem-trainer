@@ -292,8 +292,19 @@ export class UI {
     }
 
     updateOpponentSeats(numOpponents) {
+        const positions = {
+            1: ['opp-top-center'],
+            2: ['opp-left', 'opp-right'],
+            3: ['opp-left', 'opp-right', 'opp-top-center'],
+            4: ['opp-left', 'opp-right', 'opp-left-bottom', 'opp-right-bottom'],
+            5: ['opp-left', 'opp-right', 'opp-left-bottom', 'opp-right-bottom', 'opp-top-center'],
+        };
+        const activePos = positions[numOpponents] || positions[2];
+
         this.els.oppSeats.forEach((seat, i) => {
+            seat.classList.remove('opp-left', 'opp-right', 'opp-left-bottom', 'opp-right-bottom', 'opp-top-center');
             if (i < numOpponents) {
+                seat.classList.add(activePos[i]);
                 seat.style.display = 'flex';
                 seat.querySelector('.seat-label').textContent = `OPPONENT ${i + 1}`;
             } else {
@@ -312,6 +323,7 @@ export class UI {
         this.els.equityEstimate.disabled = false;
         this.els.revealEquityBtn.disabled = true;
         this.els.equityResult.textContent = '';
+        this.els.equityEstimate.focus();
     }
 
     hideEstimateBar() {
@@ -332,25 +344,24 @@ export class UI {
         this.els.revealEquityBtn.disabled = true;
     }
 
-    displayEquityResult(formattedEquity, delta, deltaClass) {
+    displayEquityResult(formattedEquity, delta, deltaClass, feedback = '') {
         const deltaSign = delta > 0 ? '+' : '';
-        const deltaLabel = delta > 0 ? 'over' : (delta < 0 ? 'under' : 'exact');
         this.els.equityResult.innerHTML = `
             Actual: <strong>${formattedEquity}</strong>
             &nbsp;
             <span class="delta ${deltaClass}">${deltaSign}${delta} pts</span>
-            <span class="method">(exact)</span>
+            ${feedback ? `<span class="feedback-badge ${deltaClass}">${feedback}</span>` : ''}
         `;
         this.els.equityResult.style.display = 'inline';
     }
 
-    displayMonteCarloResult(formattedEquity, delta, deltaClass, trials) {
+    displayMonteCarloResult(formattedEquity, delta, deltaClass, trials, feedback = '') {
         const deltaSign = delta > 0 ? '+' : '';
         this.els.equityResult.innerHTML = `
             Actual: <strong>${formattedEquity}</strong>
             &nbsp;
             <span class="delta ${deltaClass}">${deltaSign}${delta} pts</span>
-            <span class="method">(monte-carlo, ${trials} trials)</span>
+            ${feedback ? `<span class="feedback-badge ${deltaClass}">${feedback}</span>` : ''}
         `;
         this.els.equityResult.style.display = 'inline';
     }

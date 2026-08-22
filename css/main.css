@@ -213,6 +213,23 @@ h1 {
   justify-content: center;
 }
 
+.controls select {
+  background: #141414;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  color: var(--cream);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.controls select:focus, .controls select:hover {
+  outline: none;
+  border-color: var(--gold);
+}
+
 button {
   font: inherit;
   font-size: 0.8rem;

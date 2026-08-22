@@ -44,7 +44,13 @@
   <!-- Controls -->
   <div class="controls">
     <label class="bot-count">Opponents:
-      <input type="number" id="numOpponents" min="1" max="5" value="2" style="width:48px;">
+      <select id="numOpponents">
+        <option value="1">1 Opponent</option>
+        <option value="2" selected>2 Opponents</option>
+        <option value="3">3 Opponents</option>
+        <option value="4">4 Opponents</option>
+        <option value="5">5 Opponents</option>
+      </select>
     </label>
     <button id="dealHandBtn">Deal Hand</button>
     <button id="resetBtn">Reset</button>
@@ -68,12 +74,7 @@
     </div>
   </div>
 
-  <!-- Load JS modules in order: deck, evaluator, equity, game, ui, app -->
-  <script type="module" src="js/deck.js"></script>
-  <script type="module" src="js/evaluator.js"></script>
-  <script type="module" src="js/equity.js"></script>
-  <script type="module" src="js/game.js"></script>
-  <script type="module" src="js/ui.js"></script>
+  <!-- Load JS entry point module -->
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
