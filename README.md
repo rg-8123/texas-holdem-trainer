@@ -14,20 +14,19 @@ betting or chips logic. Just open `index.html` in a browser.
 
 ```bash
 # From the project directory, serve the folder (any static server works):
-python3 -m http.server 8000
-# then open http://localhost:8000/index.html
+python3 -m http.server 8080
+# then open http://localhost:8080/
 ```
 
-Or simply open `index.html` directly — all scripts are ES modules loaded via
-`<script type="module">`.
+> **Note**: Serving via a local web server is recommended because browsers block ES module `import` statements over local `file://` URLs.
 
 ### How to use
-1. Pick the number of bots (1–5).
-2. Click **Deal Hand**. Your two hole cards appear face-up; bots stay face-down.
-3. At each street, type your estimated win % and click **Reveal Equity**.
-   The real equity (and your `+ / −` delta) is shown.
+1. Pick the number of opponents (1–5) from the **Opponents** dropdown.
+2. Click **Deal Hand**. Your two hole cards appear face-up; opponent hands stay face-down.
+3. At each street, type your estimated win % and press `Enter` (or click **Reveal Equity**).
+   The real equity, your `+ / −` delta, and an accuracy feedback rating (e.g., *"Spot on!"*, *"Great estimate!"*) are displayed.
 4. Click **Deal Flop / Deal Turn / Deal River** to advance streets.
-5. Click **Showdown** to flip the bots' cards and crown the winner.
+5. Click **Showdown** to flip the opponents' cards and crown the winner.
 6. Click **Next Hand** to play again.
 
 ---
@@ -36,26 +35,26 @@ Or simply open `index.html` directly — all scripts are ES modules loaded via
 
 ```
 texas-holdem-trainer/
-├── index.html              # Page markup + module imports
+├── index.html              # Page markup + app.js module entry point
+├── package.json            # ES module configuration ("type": "module")
 ├── CLAUDE.md               # Project spec / instructions
 ├── poker-table-design-reference.html  # Visual reference (not part of the app)
 ├── css/
 │   ├── main.css            # Global styles, :root vars, body, table layout
-│   └── components.css      # Cards, animations, community slots, UI elements
+│   └── components.css      # Cards, animations, community slots, feedback badges
 ├── js/
 │   ├── deck.js             # Card / Deck classes (52 cards, Fisher–Yates shuffle)
 │   ├── evaluator.js        # 7→5 hand evaluator (bestHandScore, compareHands, getBestHand)
-│   ├── equity.js           # Equity engine (exact + Monte Carlo, fixed bot holes)
+│   ├── equity.js           # Equity engine (exact + Monte Carlo, fixed bot holes, delta feedback)
 │   ├── game.js             # GameState class (flow: preflop→flop→turn→river→showdown)
-│   ├── ui.js               # UI class (rendering, dealing/flip animations, DOM updates)
-│   └── app.js              # App class (init, event listeners, orchestration — loads last)
+│   ├── ui.js               # UI class (rendering, dynamic seat positioning, deal/flip animations)
+│   └── app.js              # App class (init, event listeners, Enter key handler, animation lock)
 ├── assets/                 # (reserved for images/fonts)
 └── .github/
     └── copilot-instructions.md  # AI assistant guidance for this repo
 ```
 
-All JS modules use **ES Module syntax** (`import`/`export`) and load in dependency
-order: `deck.js` → `evaluator.js` → `equity.js` → `game.js` → `ui.js` → `app.js`.
+`index.html` loads `js/app.js` as the ES module entry point, which imports `game.js`, `ui.js`, `equity.js`, `evaluator.js`, and `deck.js` using standard `import`/`export` statements.
 
 ---
 
@@ -138,6 +137,14 @@ Styled to match `poker-table-design-reference.html`:
 ---
 
 ## Recent enhancements (2026-07-24)
+
+### UX & Accuracy Feedback Enhancements (2026-08-22)
+- **Opponent Dropdown**: Replaced numeric text input with a styled `<select>` dropdown for selecting 1–5 opponents.
+- **Accuracy Feedback Badges**: `calculateDelta()` now categorizes guess accuracy with descriptive feedback badges (*"Spot on!"*, *"Great estimate! (Off by X%)"*, *"Overestimated/Underestimated by X%"*).
+- **Keyboard Shortcut**: Pressing `Enter` in the equity estimate field instantly submits the estimate.
+- **Dynamic Seat Positioning**: Opponent seats dynamically reposition on the table felt depending on the selected opponent count (e.g. 1 bot sits top-center).
+- **Animation Lock Safety**: Wrapped deal flow in `try...finally` with `setAnimating(true/false)` to prevent animation state glitches from rapid clicks.
+- **Single Script Entry Point**: Cleaned up `index.html` to load `js/app.js` as the sole module entry point.
 
 ### Folder reorganization
 - Moved all CSS to `css/` (`main.css`, `components.css`)
